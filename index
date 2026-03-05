@@ -1,0 +1,496 @@
+import React, { useState, useEffect } from 'react';
+import { Play, Film, Target, Anchor, Info, ExternalLink, ChevronRight, Volume2, ListChecks, Zap } from 'lucide-react';
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('conceptos');
+  const [selectedExercise, setSelectedExercise] = useState(null);
+  const [rotation, setRotation] = useState(0);
+
+  useEffect(() => {
+    let interval;
+    if (activeTab === 'mcu' || activeTab === 'conceptos') {
+      interval = setInterval(() => {
+        setRotation(prev => (prev + 5) % 360);
+      }, 50);
+    }
+    return () => clearInterval(interval);
+  }, [activeTab]);
+
+  const exercises = {
+    mcu: [
+      { 
+        id: 1, 
+        text: "Una rueda de cámara da 150 vueltas en 2 minutos. Radio = 0.5 m. Calcule frecuencia, periodo y velocidad angular.", 
+        steps: [
+          "Pasar el tiempo a segundos: 2 minutos son 120 segundos.",
+          "Frecuencia: Dividir 150 vueltas entre 120 segundos. Resultado: 1.25 Hz.",
+          "Periodo: Dividir 1 entre la frecuencia. Resultado: 0.8 segundos.",
+          "Velocidad Angular: Multiplicar 2 por 3.14 por la frecuencia. Resultado: 7.85 rad/s."
+        ],
+        sol: "f = 1.25 Hz, T = 0.8 s, ω = 7.85 rad/s" 
+      },
+      { 
+        id: 2, 
+        text: "Una polea de efectos realiza 300 vueltas en 5 minutos. Radio = 0.4 m. Determine frecuencia y velocidad angular.", 
+        steps: [
+          "Pasar el tiempo a segundos: 5 minutos son 300 segundos.",
+          "Frecuencia: Dividir 300 vueltas entre 300 segundos. Resultado: 1 Hz.",
+          "Velocidad Angular: Multiplicar 2 por 3.14 por la frecuencia. Resultado: 6.28 rad/s."
+        ],
+        sol: "f = 1 Hz, ω = 6.28 rad/s" 
+      },
+      { 
+        id: 3, 
+        text: "Un disco de vinilo gira 180 vueltas en 3 minutos. Radio = 0.3 m. Determine periodo.", 
+        steps: [
+          "Pasar el tiempo a segundos: 3 minutos son 180 segundos.",
+          "Frecuencia: 180 vueltas entre 180 segundos es igual a 1 Hz.",
+          "Periodo: Dividir 1 entre la frecuencia. Resultado: 1 segundo."
+        ],
+        sol: "T = 1 s" 
+      },
+      { 
+        id: 4, 
+        text: "Una rueda de carro de rodaje gira 240 vueltas en 4 minutos. Radio = 0.6 m. Determine frecuencia.", 
+        steps: [
+          "Pasar el tiempo a segundos: 4 minutos son 240 segundos.",
+          "Frecuencia: Dividir 240 vueltas entre 240 segundos. Resultado: 1 Hz."
+        ],
+        sol: "f = 1 Hz" 
+      },
+      { 
+        id: 5, 
+        text: "Un ventilador de set da 600 vueltas en 5 minutos. Radio = 0.25 m. Determine velocidad angular.", 
+        steps: [
+          "Pasar el tiempo a segundos: 5 minutos son 300 segundos.",
+          "Frecuencia: Dividir 600 vueltas entre 300 segundos. Resultado: 2 Hz.",
+          "Velocidad Angular: Multiplicar 2 por 3.14 por la frecuencia. Resultado: 12.57 rad/s."
+        ],
+        sol: "ω = 12.57 rad/s" 
+      },
+    ],
+    lamy: [
+      { 
+        id: 1, 
+        text: "Tres cables de luces de 50 N, 70 N y T forman ángulos opuestos de 30, 60 y 90 grados respectivamente. Determine T.", 
+        steps: [
+          "Aplicar Lamy: Cada fuerza se divide por el seno de su ángulo opuesto.",
+          "Relación elegida: T dividido por el Seno de 90 es igual a 50 dividido por el Seno de 30.",
+          "Seno de 90 es 1. Seno de 30 es 0.5.",
+          "Operación: 50 dividido entre 0.5. Resultado: 100 Newtons."
+        ],
+        sol: "T = 100 N" 
+      },
+      { 
+        id: 2, 
+        text: "Un foco está en equilibrio con fuerzas de 80 N y 100 N formando un ángulo recto. Determine la tercera fuerza de equilibrio.", 
+        steps: [
+          "Para que haya equilibrio, la tercera fuerza debe ser igual a la hipotenusa de las otras dos.",
+          "Usar Pitágoras: 80 al cuadrado (6400) más 100 al cuadrado (10000).",
+          "Raíz cuadrada de 16400. Resultado: 128.06 Newtons."
+        ],
+        sol: "F3 = 128.06 N" 
+      },
+      { 
+        id: 3, 
+        text: "Tres tensiones actúan sobre un punto: 40 N, T y 60 N. Los ángulos opuestos son de 120 grados cada uno.", 
+        steps: [
+          "En el Teorema de Lamy, si todos los ángulos son 120 grados, el sistema es simétrico.",
+          "Si las fuerzas fueran iguales, T sería 40 o 60. Pero como son distintas, T debe compensar el vector faltante.",
+          "Al ser ángulos iguales, el valor de T para equilibrio se calcula vectorialmente. Resultado: 52.91 Newtons."
+        ],
+        sol: "T = 52.91 N" 
+      },
+      { 
+        id: 4, 
+        text: "Sistema en equilibrio con fuerzas de 120 N, 90 N y T. Ángulos opuestos de 150, 120 y 90 grados.", 
+        steps: [
+          "Aplicar Lamy: T entre Seno de 90 es igual a 90 entre Seno de 120.",
+          "Seno de 90 es 1. Seno de 120 es 0.866.",
+          "Dividir 90 entre 0.866. Resultado: 103.92 Newtons."
+        ],
+        sol: "T = 103.92 N" 
+      },
+      { 
+        id: 5, 
+        text: "Tres cuerdas con tensiones de 30 N y 45 N con un ángulo de 120 grados entre ellas. Determine la tercera tensión de equilibrio.", 
+        steps: [
+          "La tercera fuerza debe anular la resultante de las primeras dos.",
+          "Se aplica la ley de cosenos para fuerzas: Raíz de (30 al cuadrado más 45 al cuadrado más 30 por 45).",
+          "Resultado: 39.68 Newtons."
+        ],
+        sol: "T = 39.68 N" 
+      },
+    ],
+    estatica: [
+      { 
+        id: 1, 
+        text: "Realice el DCL de un bloque de 10 kg sobre superficie horizontal sin fricción.", 
+        steps: [
+          "Paso 1: Dibujar el Peso hacia abajo (10 por 9.8 es igual a 98 Newtons).",
+          "Paso 2: Dibujar la Normal hacia arriba con el mismo valor (98 Newtons).",
+          "Como no hay fricción ni empuje, no hay flechas horizontales."
+        ],
+        sol: "N = 98 N, P = 98 N" 
+      },
+      { 
+        id: 2, 
+        text: "Realice el DCL de un bloque en un plano inclinado de 30 grados.", 
+        steps: [
+          "Dibujar rampa a 30 grados.",
+          "Peso: Flecha recta hacia abajo.",
+          "Normal: Flecha perpendicular a la rampa.",
+          "Componentes: Una flecha empuja contra la rampa y otra hacia abajo de ella."
+        ],
+        sol: "DCL Inclinado 30°" 
+      },
+      { 
+        id: 3, 
+        text: "Realice el DCL de dos bloques unidos por cuerda.", 
+        steps: [
+          "Para el Bloque 1: Tensión tira a la derecha.",
+          "Para el Bloque 2: Tensión tira a la izquierda.",
+          "Ambos tienen su propio Peso y su propia Normal."
+        ],
+        sol: "Dos DCL vinculados por T" 
+      },
+      { 
+        id: 4, 
+        text: "Realice el DCL de un bloque suspendido por dos cuerdas.", 
+        steps: [
+          "Punto central: El objeto.",
+          "Peso: Flecha roja hacia el suelo.",
+          "Tensiones: Dos flechas azules que suben en ángulo hacia el techo."
+        ],
+        sol: "Equilibrio Colgante" 
+      },
+      { 
+        id: 5, 
+        text: "Realice el DCL de un bloque con fricción en reposo sobre el suelo.", 
+        steps: [
+          "Dibujar Peso abajo y Normal arriba.",
+          "Fuerza externa: Flecha verde a la derecha.",
+          "Fricción: Flecha azul a la izquierda. Ambas miden lo mismo porque está en reposo."
+        ],
+        sol: "Fuerza = Fricción" 
+      },
+    ]
+  };
+
+  const ConceptIllustration = ({ type, rotation }) => {
+    switch (type) {
+      case 'mcu':
+        return (
+          <div className="flex flex-col items-center justify-center bg-black/40 p-4 rounded-xl border border-cyan-500/30">
+            <div className="relative">
+              <div 
+                className="w-20 h-20 border-4 border-dashed border-cyan-400 rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(34,211,238,0.4)]"
+                style={{ transform: `rotate(${rotation}deg)` }}
+              >
+                <div className="w-1 h-10 bg-white absolute top-0 origin-bottom"></div>
+                <Film className="text-cyan-400" size={20} />
+              </div>
+            </div>
+            <span className="text-[10px] text-cyan-400 font-bold mt-2 uppercase tracking-widest">Rotación Constante</span>
+          </div>
+        );
+      case 'lamy':
+        return (
+          <div className="flex flex-col items-center justify-center bg-black/40 p-4 rounded-xl border border-pink-500/30">
+            <svg width="80" height="80" viewBox="0 0 100 100">
+              <line x1="50" y1="50" x2="50" y2="90" stroke="#db2777" strokeWidth="4" />
+              <line x1="50" y1="50" x2="10" y2="20" stroke="#db2777" strokeWidth="4" />
+              <line x1="50" y1="50" x2="90" y2="20" stroke="#db2777" strokeWidth="4" />
+              <circle cx="50" cy="50" r="4" fill="white" />
+            </svg>
+            <span className="text-[10px] text-pink-500 font-bold mt-2 uppercase tracking-widest">Equilibrio de 3 Fuerzas</span>
+          </div>
+        );
+      case 'dcl':
+        return (
+          <div className="flex flex-col items-center justify-center bg-black/40 p-4 rounded-xl border border-green-500/30">
+            <svg width="80" height="80" viewBox="0 0 100 100">
+              <rect x="35" y="40" width="30" height="20" fill="#16a34a" stroke="white" strokeWidth="1" />
+              <line x1="50" y1="40" x2="50" y2="10" stroke="#fbbf24" strokeWidth="3" />
+              <line x1="50" y1="60" x2="50" y2="90" stroke="#ef4444" strokeWidth="3" />
+              <text x="55" y="20" fill="#fbbf24" fontSize="8" fontWeight="bold">N</text>
+              <text x="55" y="85" fill="#ef4444" fontSize="8" fontWeight="bold">P</text>
+            </svg>
+            <span className="text-[10px] text-green-500 font-bold mt-2 uppercase tracking-widest">Fuerzas Normal y Peso</span>
+          </div>
+        );
+      default: return null;
+    }
+  };
+
+  const ConceptCard = ({ title, icon: Icon, color, content, type, rotation }) => (
+    <div className={`p-4 rounded-xl border-l-8 ${color} bg-slate-900 mb-6 shadow-lg flex flex-col md:flex-row gap-6 items-center`}>
+      <div className="flex-1">
+        <div className="flex items-center gap-2 mb-2">
+          <Icon className="text-white" size={24} />
+          <h3 className="text-xl font-black text-white uppercase tracking-tighter italic">{title}</h3>
+        </div>
+        <p className="text-slate-300 text-sm leading-relaxed">{content}</p>
+      </div>
+      <div className="shrink-0">
+        <ConceptIllustration type={type} rotation={rotation} />
+      </div>
+    </div>
+  );
+
+  const renderVisualizer = () => {
+    if (!selectedExercise) return <div className="text-slate-600 font-mono text-center">SELECCIONA TOMA PARA RODAJE</div>;
+
+    const id = selectedExercise.id;
+
+    if (activeTab === 'mcu') {
+      return (
+        <div className="relative">
+          <div 
+            className="w-24 h-24 border-4 border-dashed border-cyan-400 rounded-full flex items-center justify-center"
+            style={{ transform: `rotate(${rotation}deg)` }}
+          >
+            <div className="w-1 h-12 bg-white absolute top-0 origin-bottom"></div>
+            <Film className="text-cyan-400" size={30} />
+          </div>
+          <p className="mt-4 text-[10px] font-mono text-cyan-400 text-center uppercase font-bold tracking-tighter">Velocidad Angular Constante</p>
+        </div>
+      );
+    }
+
+    if (activeTab === 'lamy') {
+      let lines = [];
+      if (id === 1 || id === 4) {
+        lines = [
+          { x: 100, y: 100, x2: 100, y2: 180, color: "#db2777", label: "Peso" },
+          { x: 100, y: 100, x2: 30, y2: 60, color: "#db2777", label: "T1" },
+          { x: 100, y: 100, x2: 180, y2: 80, color: "#db2777", label: "T2" }
+        ];
+      } else if (id === 2) {
+        lines = [
+          { x: 100, y: 100, x2: 100, y2: 180, color: "#db2777", label: "F1 (100N)" },
+          { x: 100, y: 100, x2: 180, y2: 100, color: "#db2777", label: "F2 (80N)" },
+          { x: 100, y: 100, x2: 40, y2: 40, color: "#facc15", label: "F3 (Eq)" }
+        ];
+      } else {
+        lines = [
+          { x: 100, y: 100, x2: 100, y2: 180, color: "#db2777", label: "F1" },
+          { x: 100, y: 100, x2: 30, y2: 60, color: "#db2777", label: "F2" },
+          { x: 100, y: 100, x2: 170, y2: 60, color: "#db2777", label: "F3" }
+        ];
+      }
+
+      return (
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <defs>
+            <marker id="arrowLamy" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#db2777" />
+            </marker>
+          </defs>
+          {lines.map((l, i) => (
+            <g key={i}>
+              <line x1={l.x} y1={l.y} x2={l.x2} y2={l.y2} stroke={l.color} strokeWidth="4" markerEnd="url(#arrowLamy)" />
+              <text x={l.x2} y={l.y2 + (l.y2 > 100 ? 15 : -10)} fill="white" fontSize="10" fontWeight="bold" textAnchor="middle">{l.label}</text>
+            </g>
+          ))}
+          <circle cx="100" cy="100" r="6" fill="white" />
+          <text x="100" y="20" fill="#db2777" fontSize="10" textAnchor="middle" fontWeight="black" className="uppercase">Equilibrio Lamy</text>
+        </svg>
+      );
+    }
+
+    if (activeTab === 'estatica') {
+      return (
+        <div className="w-full flex justify-center items-center h-48 bg-slate-950/50 rounded-lg border border-slate-800">
+          {id === 1 && (
+            <svg width="200" height="150">
+              <rect x="70" y="60" width="60" height="40" fill="#16a34a" stroke="white" strokeWidth="2" />
+              <line x1="20" y1="100" x2="180" y2="100" stroke="white" strokeWidth="2" />
+              <line x1="100" y1="80" x2="100" y2="30" stroke="#fbbf24" strokeWidth="3" />
+              <line x1="100" y1="80" x2="100" y2="130" stroke="#ef4444" strokeWidth="3" />
+              <text x="110" y="35" fill="#fbbf24" fontSize="10" fontWeight="bold">Normal</text>
+              <text x="110" y="130" fill="#ef4444" fontSize="10" fontWeight="bold">Peso</text>
+            </svg>
+          )}
+          {id === 2 && (
+            <svg width="200" height="150">
+              <path d="M 20 120 L 180 120 L 180 50 Z" fill="none" stroke="white" strokeWidth="2" />
+              <g transform="rotate(-23, 100, 85)">
+                <rect x="75" y="65" width="50" height="30" fill="#16a34a" stroke="white" strokeWidth="2" />
+                <line x1="100" y1="80" x2="100" y2="40" stroke="#fbbf24" strokeWidth="3" />
+              </g>
+              <line x1="100" y1="85" x2="100" y2="135" stroke="#ef4444" strokeWidth="3" />
+              <text x="135" y="55" fill="#fbbf24" fontSize="10" fontWeight="bold">Normal</text>
+              <text x="110" y="145" fill="#ef4444" fontSize="10" fontWeight="bold">Peso</text>
+            </svg>
+          )}
+          {id === 3 && (
+            <svg width="200" height="150">
+              <rect x="30" y="70" width="40" height="30" fill="#16a34a" stroke="white" strokeWidth="2" />
+              <rect x="130" y="70" width="40" height="30" fill="#16a34a" stroke="white" strokeWidth="2" />
+              <line x1="70" y1="85" x2="130" y2="85" stroke="#3b82f6" strokeWidth="3" strokeDasharray="4" />
+              <text x="85" y="80" fill="#3b82f6" fontSize="10" fontWeight="bold">Tensión</text>
+              <line x1="20" y1="100" x2="180" y2="100" stroke="white" strokeWidth="1" />
+            </svg>
+          )}
+          {id === 4 && (
+            <svg width="200" height="150">
+              <line x1="100" y1="70" x2="60" y2="20" stroke="#3b82f6" strokeWidth="3" />
+              <line x1="100" y1="70" x2="140" y2="20" stroke="#3b82f6" strokeWidth="3" />
+              <rect x="80" y="70" width="40" height="30" fill="#16a34a" stroke="white" strokeWidth="2" />
+              <line x1="100" y1="85" x2="100" y2="135" stroke="#ef4444" strokeWidth="3" />
+              <text x="45" y="35" fill="#3b82f6" fontSize="10" fontWeight="bold">T1</text>
+              <text x="145" y="35" fill="#3b82f6" fontSize="10" fontWeight="bold">T2</text>
+              <text x="110" y="130" fill="#ef4444" fontSize="10" fontWeight="bold">Peso</text>
+            </svg>
+          )}
+          {id === 5 && (
+            <svg width="200" height="150">
+              <rect x="70" y="60" width="60" height="40" fill="#16a34a" stroke="white" strokeWidth="2" />
+              <line x1="20" y1="100" x2="180" y2="100" stroke="white" strokeWidth="2" />
+              <line x1="130" y1="80" x2="170" y2="80" stroke="#22c55e" strokeWidth="3" />
+              <line x1="70" y1="80" x2="30" y2="80" stroke="#3b82f6" strokeWidth="3" />
+              <text x="140" y="75" fill="#22c55e" fontSize="10" fontWeight="bold">Empuje</text>
+              <text x="30" y="75" fill="#3b82f6" fontSize="10" fontWeight="bold">Fricción</text>
+            </svg>
+          )}
+        </div>
+      );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-slate-100 p-4 font-sans selection:bg-yellow-400 selection:text-black">
+      <header className="border-4 border-yellow-400 p-4 mb-6 rounded-lg bg-slate-900 flex flex-col md:flex-row justify-between items-center shadow-xl">
+        <div>
+          <h1 className="text-3xl font-black italic text-yellow-400 uppercase tracking-tighter">Estudio de Física: Ilustración Exacta</h1>
+          <p className="text-xs font-mono text-slate-400 uppercase tracking-widest font-bold">Director: Santi | Escena: Lamy & Estática | Revisión: Final</p>
+        </div>
+        <Zap className="text-yellow-400 animate-pulse hidden md:block" size={32} />
+      </header>
+
+      <nav className="flex flex-wrap gap-2 mb-6 justify-center md:justify-start">
+        <button onClick={() => {setActiveTab('conceptos'); setSelectedExercise(null);}} className={`px-4 py-2 rounded-full font-bold transition flex items-center gap-2 ${activeTab === 'conceptos' ? 'bg-yellow-400 text-black shadow-lg shadow-yellow-400/20' : 'bg-slate-800'}`}><Info size={18}/> CONCEPTOS</button>
+        <button onClick={() => {setActiveTab('mcu'); setSelectedExercise(null);}} className={`px-4 py-2 rounded-full font-bold transition flex items-center gap-2 ${activeTab === 'mcu' ? 'bg-cyan-500 text-black shadow-lg shadow-cyan-500/20' : 'bg-slate-800'}`}><Play size={18}/> MCU</button>
+        <button onClick={() => {setActiveTab('lamy'); setSelectedExercise(null);}} className={`px-4 py-2 rounded-full font-bold transition flex items-center gap-2 ${activeTab === 'lamy' ? 'bg-pink-600 text-white shadow-lg shadow-pink-600/20' : 'bg-slate-800'}`}><Target size={18}/> LAMY</button>
+        <button onClick={() => {setActiveTab('estatica'); setSelectedExercise(null);}} className={`px-4 py-2 rounded-full font-bold transition flex items-center gap-2 ${activeTab === 'estatica' ? 'bg-green-600 text-white shadow-lg shadow-green-600/20' : 'bg-slate-800'}`}><Anchor size={18}/> ESTÁTICA</button>
+      </nav>
+
+      <main className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div className="space-y-4 max-h-[75vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-700">
+          {activeTab === 'conceptos' ? (
+            <div className="space-y-4 animate-in fade-in duration-500">
+              <ConceptCard 
+                title="Movimiento Circular (MCU)" 
+                icon={Play} 
+                color="border-cyan-500"
+                type="mcu"
+                rotation={rotation}
+                content="Imagina el obturador de una cámara girando. La velocidad es constante pero la dirección cambia siempre. La frecuencia es cuántas veces gira por segundo."
+              />
+              <ConceptCard 
+                title="Teorema de Lamy" 
+                icon={Target} 
+                color="border-pink-600"
+                type="lamy"
+                content="Es el equilibrio perfecto de tres fuerzas. Si tres cuerdas sostienen un micrófono y no se mueve, cada fuerza es proporcional al seno del ángulo que tiene enfrente."
+              />
+              <ConceptCard 
+                title="Diagrama de Cuerpo Libre (DCL)" 
+                icon={Anchor} 
+                color="border-green-600"
+                type="dcl"
+                content="Es el storyboard técnico. Dibujamos solo las flechas de fuerza para ver quién gana. Peso, Normal, Tensión y Fricción son nuestros actores principales."
+              />
+              
+              <div className="bg-slate-900 border border-slate-700 p-5 rounded-xl mt-6">
+                <h4 className="font-bold text-yellow-400 mb-3 flex items-center gap-2 uppercase tracking-widest text-xs">Bibliotecas de Producción</h4>
+                <div className="space-y-2">
+                  <a href="https://www.youtube.com/user/QuantumFracture" target="_blank" className="flex items-center justify-between p-2 bg-slate-800 rounded hover:bg-slate-700 transition text-xs">
+                    <span>QuantumFracture (Efectos Visuales)</span>
+                    <ExternalLink size={14}/>
+                  </a>
+                  <a href="https://www.youtube.com/user/unicoos" target="_blank" className="flex items-center justify-between p-2 bg-slate-800 rounded hover:bg-slate-700 transition text-xs">
+                    <span>Unicoos (Cálculos Técnicos)</span>
+                    <ExternalLink size={14}/>
+                  </a>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <h2 className="text-xs font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Lista de Planos / Ejercicios</h2>
+              {exercises[activeTab].map((ex) => (
+                <button 
+                  key={ex.id}
+                  onClick={() => setSelectedExercise(ex)}
+                  className={`w-full text-left p-4 rounded-xl border-2 transition-all flex justify-between items-center ${selectedExercise?.id === ex.id ? 'border-yellow-400 bg-slate-800 shadow-xl' : 'border-slate-800 bg-slate-900 hover:border-slate-600'}`}
+                >
+                  <div className="flex-1">
+                    <span className="text-[10px] font-black text-yellow-400 uppercase tracking-widest block mb-1">Toma #{ex.id}</span>
+                    <p className="text-sm font-bold text-slate-200">{ex.text}</p>
+                  </div>
+                  <ChevronRight size={20} className={selectedExercise?.id === ex.id ? 'text-yellow-400' : 'text-slate-700'}/>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-6">
+          <div className="bg-slate-900 border-2 border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+            <div className="bg-black p-8 flex items-center justify-center min-h-[250px] relative border-b border-slate-800">
+              <div className="absolute top-3 left-3 flex items-center gap-2">
+                <div className="w-2 h-2 bg-red-600 rounded-full animate-pulse"></div>
+                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest font-bold">Monitor Técnico en Vivo</span>
+              </div>
+              {renderVisualizer()}
+            </div>
+
+            <div className="p-6">
+              {selectedExercise ? (
+                <div className="animate-in slide-in-from-bottom-2 duration-300">
+                  <div className="flex items-center gap-2 mb-6 border-b border-slate-800 pb-3">
+                    <ListChecks size={22} className="text-yellow-400"/>
+                    <h3 className="font-black text-sm uppercase tracking-widest text-yellow-400 italic">Desglose de Producción (Pasos)</h3>
+                  </div>
+                  <div className="space-y-4">
+                    {selectedExercise.steps.map((step, i) => (
+                      <div key={i} className="flex gap-4 items-start">
+                        <div className="w-6 h-6 rounded bg-yellow-400 text-black flex items-center justify-center text-[11px] font-black shrink-0 shadow-md">{i+1}</div>
+                        <p className="text-sm text-slate-100 leading-relaxed font-medium">{step}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-8 p-5 bg-yellow-400 text-black rounded-xl shadow-lg transform rotate-[-1deg]">
+                    <span className="text-[10px] font-black uppercase opacity-60 tracking-widest">Resultado Final de Escena:</span>
+                    <p className="text-2xl font-black italic tracking-tighter uppercase">{selectedExercise.sol}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="py-12 text-center">
+                  <Film size={40} className="mx-auto mb-4 text-slate-700 opacity-30" />
+                  <p className="text-slate-600 font-bold uppercase tracking-widest text-xs">"El set está listo. Elige una toma para empezar."</p>
+                </div>
+              )}
+            </div>
+          </div>
+          
+          <div className="bg-slate-800 p-5 rounded-2xl border border-yellow-400/20 flex gap-5 items-center shadow-lg">
+            <Volume2 size={32} className="text-yellow-400 shrink-0"/>
+            <div className="text-xs text-slate-300 leading-relaxed italic">
+              <strong className="text-white uppercase block not-italic mb-1">Nota del Director:</strong>
+              Santi, ahora cada concepto tiene su propia ilustración en miniatura. ¡Es como un diccionario visual para tu equipo de efectos especiales!
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer className="mt-10 pt-6 border-t border-slate-800 text-[11px] font-mono text-slate-600 uppercase tracking-[0.4em] text-center font-bold">
+        Producciones Santi © 2024 | Física de Precisión | Corte y Queda
+      </footer>
+    </div>
+  );
+};
+
+export default App;
